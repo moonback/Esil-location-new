@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useController, useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
@@ -11,7 +11,7 @@ import { saveProduct } from "@/app/actions/admin-catalog";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import { centsToEurosInput, eurosToCents } from "@/lib/pricing";
 import { slugify } from "@/lib/slug";
 import { productSchema } from "@/lib/validation";
@@ -24,6 +24,7 @@ export function ProductForm({ id, defaults, categories }: { id: string | null; d
   const [price, setPrice] = useState(defaults.daily_price_cents ? centsToEurosInput(defaults.daily_price_cents) : "");
   const form = useForm<Values>({ resolver: zodResolver(productSchema), defaultValues: defaults });
   const features = useFieldArray({ control: form.control, name: "features" });
+  const description = useController({ control: form.control, name: "description" });
   const e = form.formState.errors;
 
   return (
@@ -75,7 +76,7 @@ export function ProductForm({ id, defaults, categories }: { id: string | null; d
           <Field label="Stock (unités)" error={e.stock_quantity?.message}><Input type="number" min={0} {...form.register("stock_quantity", { valueAsNumber: true })} /></Field>
         </div>
         <Field label="Description courte" optional className="md:col-span-2" error={e.short_description?.message}><Input {...form.register("short_description")} /></Field>
-        <Field label="Description" optional className="md:col-span-2" error={e.description?.message}><Textarea rows={5} {...form.register("description")} /></Field>
+        <Field label="Description enrichie" optional className="md:col-span-2" error={e.description?.message}><RichTextEditor value={description.field.value} onChange={description.field.onChange} onBlur={description.field.onBlur} invalid={!!e.description} /></Field>
       </div>
 
       <fieldset className="space-y-3">
