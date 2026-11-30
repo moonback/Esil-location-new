@@ -4,7 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarRange,
+  CircleHelp,
   FileText,
+  Images,
+  MessageSquareQuote,
+  Newspaper,
+  PanelsTopLeft,
   FolderTree,
   LayoutDashboard,
   ListChecks,
@@ -26,6 +31,11 @@ export const ADMIN_LINKS = [
   { href: "/admin/locations", label: "Locations", icon: CalendarRange },
   { href: "/admin/clients", label: "Clients", icon: Users },
   { href: "/admin/messages", label: "Messages", icon: Mail },
+  { href: "/admin/pages", label: "Pages", icon: PanelsTopLeft },
+  { href: "/admin/blog", label: "Blog", icon: Newspaper },
+  { href: "/admin/medias", label: "Médiathèque", icon: Images },
+  { href: "/admin/faq", label: "FAQ", icon: CircleHelp },
+  { href: "/admin/temoignages", label: "Témoignages", icon: MessageSquareQuote },
   { href: "/admin/parametres", label: "Paramètres", icon: Settings },
 ];
 
