@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { CategoryIcon } from "@/components/product/category-icon";
 import { ProductCard } from "@/components/product/product-card";
 import { HERO_IMAGES } from "@/components/site/page-hero";
+import { HeroScene } from "@/components/3d/hero-scene";
+import { ScrollReveal } from "@/components/motion/scroll-reveal";
 import { getCategories, getFeaturedProducts } from "@/lib/data/catalog";
 import { getSettings } from "@/lib/data/settings";
 
@@ -28,7 +30,8 @@ export default async function HomePage() {
   return (
     <>
       <section className="bg-ink relative isolate overflow-hidden">
-        <Image src={HERO_IMAGES.reception} alt="Salle de réception dressée, tables rondes et lustres" fill priority sizes="100vw" className="-z-10 object-cover opacity-60" />
+        <Image src={HERO_IMAGES.reception} alt="Salle de réception dressée, tables rondes et lustres" fill priority sizes="100vw" className="-z-20 object-cover opacity-35" />
+        <HeroScene />
         <div className="from-ink via-ink/75 absolute inset-0 -z-10 bg-gradient-to-r to-transparent" aria-hidden />
         <div className="text-paper mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
           <p className="text-brass mb-4 flex items-center gap-3 text-sm">
@@ -64,7 +67,7 @@ export default async function HomePage() {
         </ul>
       </nav>
 
-      <section aria-labelledby="categories-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
+      <ScrollReveal><section aria-labelledby="categories-title" className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
         <div className="mb-8 flex items-end justify-between gap-4">
           <h2 id="categories-title" className="text-3xl">Nos catégories</h2>
           <Link href="/categories" className="hover:text-brass-deep flex items-center gap-1 text-sm">Voir toutes les catégories <ArrowRight className="size-4" /></Link>
@@ -81,10 +84,10 @@ export default async function HomePage() {
             </li>
           ))}
         </ul>
-      </section>
+      </section></ScrollReveal>
 
       {featured.length > 0 && (
-        <section aria-labelledby="featured-title" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
+        <ScrollReveal><section aria-labelledby="featured-title" className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
           <div className="mb-8 flex items-end justify-between gap-4">
             <h2 id="featured-title" className="text-3xl">Nos produits populaires</h2>
             <Link href="/catalogue" className="hover:text-brass-deep flex items-center gap-1 text-sm">Voir tout le catalogue <ArrowRight className="size-4" /></Link>
@@ -92,7 +95,7 @@ export default async function HomePage() {
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {featured.map((product) => <ProductCard key={product.id} product={product} />)}
           </div>
-        </section>
+        </section></ScrollReveal>
       )}
 
       <section id="fonctionnement" aria-labelledby="steps-title" className="bg-ink text-paper scroll-mt-20 py-16">
@@ -125,7 +128,7 @@ export default async function HomePage() {
         </ul>
       </section>
 
-      <section id="a-propos" aria-labelledby="about-title" className="mx-auto grid max-w-7xl scroll-mt-20 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+      <ScrollReveal><section id="a-propos" aria-labelledby="about-title" className="mx-auto grid max-w-7xl scroll-mt-20 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <div className="relative aspect-[4/3] overflow-hidden rounded-lg">
           <Image src={HERO_IMAGES.table} alt="Longue table de réception dressée avec fleurs et verrerie" fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover" />
         </div>
@@ -144,7 +147,7 @@ export default async function HomePage() {
           </div>
           <Button asChild size="lg" className="mt-8"><Link href="/contact">Nous contacter</Link></Button>
         </div>
-      </section>
+      </section></ScrollReveal>
     </>
   );
 }
