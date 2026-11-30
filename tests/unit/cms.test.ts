@@ -38,6 +38,13 @@ describe("page content schema", () => {
     expect(isAllowedImageUrl("https://evil.example/a.png")).toBe(false);
   });
 
+  it("supports configurable hero text animations and defaults to no animation", () => {
+    const hero = emptyBlock("hero");
+    expect(hero.type === "hero" && hero.text_animation).toBe("none");
+    expect(blockSchema.safeParse({ ...hero, text_animation: "blur-in" }).success).toBe(true);
+    expect(blockSchema.safeParse({ ...hero, text_animation: "spin-forever" }).success).toBe(false);
+  });
+
   it("requires alt text on images", () => {
     const image = { url: "https://images.unsplash.com/photo-1", alt: " ", focus: "50% 50%" };
     expect(blockSchema.safeParse({ id: "x", type: "image", image }).success).toBe(false);
