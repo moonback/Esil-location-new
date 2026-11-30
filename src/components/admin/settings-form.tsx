@@ -120,6 +120,17 @@ export function SettingsForm({ defaults, logoUrl }: { defaults: Values; logoUrl:
           <Field label="Pied de page des devis PDF" optional className="md:col-span-2" error={e.quote_footer?.message}><Input {...r("quote_footer")} /></Field>
         </Section>
 
+        <Section title="Bandeau d'annonce">
+          <Field label="Message" optional className="md:col-span-2" hint="Affiché en haut de toutes les pages du site. Laissez vide pour masquer le bandeau." error={e.announcement_text?.message}>
+            <Input maxLength={200} placeholder="Fermeture annuelle du 1er au 15 août" {...r("announcement_text")} />
+          </Field>
+          <Field label="Lien" optional hint="Exemple : /catalogue ou https://…" error={e.announcement_link?.message}><Input {...r("announcement_link")} /></Field>
+          <div className="grid grid-cols-2 gap-3">
+            <Field label="Début" optional error={e.announcement_starts_on?.message}><Input type="date" {...r("announcement_starts_on")} /></Field>
+            <Field label="Fin (incluse)" optional error={e.announcement_ends_on?.message}><Input type="date" {...r("announcement_ends_on")} /></Field>
+          </div>
+        </Section>
+
         <Section title="Pages légales">
           <Field label="Mentions légales" optional className="md:col-span-2" error={e.legal_notice?.message}><Textarea rows={8} {...r("legal_notice")} /></Field>
           <Field label="Conditions générales de location" optional className="md:col-span-2" error={e.rental_terms?.message}><Textarea rows={10} {...r("rental_terms")} /></Field>

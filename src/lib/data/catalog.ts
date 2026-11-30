@@ -80,6 +80,19 @@ export async function getFeaturedProducts(limit = 8) {
   return data as unknown as CatalogProduct[];
 }
 
+/** Products for a CMS "products" block: featured, one category, or a hand-picked list (kept in that order). */
+export async function getProductSelection(sel: { source: "featured" | "category" | "manual"; category: string; product_ids: string[]; limit: number }) {
+  if (sel.source === "featured") return getFeaturedProducts(sel.limit);
+  if (sel.source === "manual" && sel.product_ids.length === 0) return [];
+  const supabase = await createClient();
+  let request = supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).eq("categories.is_active", true);
+  request = sel.source === "category" ? request.eq("categories.slug", sel.category).order("is_featured", { ascending: false }).order("name") : request.in("id", sel.product_ids);
+  const { data, error } = await request.order("sort_order", { referencedTable: "product_images" }).limit(sel.limit);
+  if (error) throw error;
+  const products = data as unknown as CatalogProduct[];
+  return sel.source === "manual" ? sel.product_ids.flatMap((id) => products.filter((p) => p.id === id)) : products;
+}
+
 export const getProductBySlug = cache(async (slug: string) => {
   const supabase = await createClient();
   const { data, error } = await supabase

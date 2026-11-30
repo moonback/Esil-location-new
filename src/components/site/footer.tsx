@@ -25,6 +25,8 @@ export async function SiteFooter() {
             <li><Link href="/" className="hover:text-brass">Accueil</Link></li>
             <li><Link href="/catalogue" className="hover:text-brass">Catalogue</Link></li>
             <li><Link href="/demande-de-devis" className="hover:text-brass">Demande de devis</Link></li>
+            <li><Link href="/blog" className="hover:text-brass">Blog</Link></li>
+            <li><Link href="/faq" className="hover:text-brass">Questions fréquentes</Link></li>
             <li><Link href="/contact" className="hover:text-brass">Contact</Link></li>
             <li><Link href="/compte" className="hover:text-brass">Mon compte</Link></li>
           </ul>

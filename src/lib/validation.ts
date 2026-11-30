@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isSafeHref } from "@/lib/cms/schema";
 import { rentalDays, toISODate } from "@/lib/pricing";
 
 // ------------------------------------------------------------------ primitives
@@ -179,4 +180,11 @@ export const settingsSchema = z.object({
   quote_default_conditions: optionalText(5000),
   quote_footer: optionalText(500),
   admin_notification_email: z.union([z.literal(""), emailField]),
+  announcement_text: optionalText(200),
+  announcement_link: z.string().trim().max(300).refine((v) => v === "" || isSafeHref(v), "Lien invalide : commencez par / ou https://."),
+  announcement_starts_on: z.union([z.literal(""), isoDateField]),
+  announcement_ends_on: z.union([z.literal(""), isoDateField]),
+}).refine((s) => !s.announcement_starts_on || !s.announcement_ends_on || s.announcement_ends_on >= s.announcement_starts_on, {
+  path: ["announcement_ends_on"],
+  message: "La date de fin doit suivre la date de début.",
 });

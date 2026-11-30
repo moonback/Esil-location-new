@@ -37,6 +37,20 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"blog_categories": {
+                  Row: {
+                    "created_at": string,"id": string,"name": string,"slug": string,"sort_order": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"name": string,"slug": string,"sort_order"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"name"?: string,"slug"?: string,"sort_order"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"categories": {
                   Row: {
                     "created_at": string,"description": string | null,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
@@ -53,14 +67,14 @@ export type Database = {
                   ]
                 },"company_settings": {
                   Row: {
-                    "address": string | null,"admin_notification_email": string | null,"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"updated_at": string,"vat_number": string | null
+                    "address": string | null,"admin_notification_email": string | null,"announcement_ends_on": string | null,"announcement_link": string | null,"announcement_starts_on": string | null,"announcement_text": string | null,"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"updated_at": string,"vat_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Relationships: [
                     
@@ -79,6 +93,40 @@ export type Database = {
                   Relationships: [
                     
                   ]
+                },"faq_items": {
+                  Row: {
+                    "answer": string,"created_at": string,"id": string,"is_active": boolean,"question": string,"sort_order": number,"theme": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "answer": string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"question": string,"sort_order"?: number,"theme": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "answer"?: string,"created_at"?: string,"id"?: string,"is_active"?: boolean,"question"?: string,"sort_order"?: number,"theme"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"media": {
+                  Row: {
+                    "alt": string,"created_at": string,"created_by": string | null,"focus": string,"folder": string,"id": string,"storage_path": string,"url": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alt": string,"created_at"?: string,"created_by"?: string | null,"focus"?: string,"folder"?: string,"id"?: string,"storage_path": string,"url": string
+                  }
+                  Update: {
+                    "alt"?: string,"created_at"?: string,"created_by"?: string | null,"focus"?: string,"folder"?: string,"id"?: string,"storage_path"?: string,"url"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "media_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_log": {
                   Row: {
                     "attempts": number,"created_at": string,"entity_id": string,"error": string | null,"event": string,"id": string,"provider_id": string | null,"recipient": string,"status": Database["public"]['Enums']["notification_status"],"updated_at": string
@@ -92,6 +140,64 @@ export type Database = {
                   }
                   Relationships: [
                     
+                  ]
+                },"page_versions": {
+                  Row: {
+                    "content": NonNullable<Json>,"created_at": string,"created_by": string | null,"id": string,"page_id": string,"publish_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "content": NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"page_id": string,"publish_at"?: string
+                  }
+                  Update: {
+                    "content"?: NonNullable<Json>,"created_at"?: string,"created_by"?: string | null,"id"?: string,"page_id"?: string,"publish_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "page_versions_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_versions_page_id_fkey"
+      columns: ["page_id"]
+isOneToOne: false
+      referencedRelation: "pages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "page_versions_page_id_fkey"
+      columns: ["page_id"]
+isOneToOne: false
+      referencedRelation: "published_pages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"pages": {
+                  Row: {
+                    "author_id": string | null,"category_id": string | null,"created_at": string,"draft": NonNullable<Json>,"id": string,"is_active": boolean,"kind": Database["public"]['Enums']["page_kind"],"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"draft"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["page_kind"],"slug": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_id"?: string | null,"category_id"?: string | null,"created_at"?: string,"draft"?: NonNullable<Json>,"id"?: string,"is_active"?: boolean,"kind"?: Database["public"]['Enums']["page_kind"],"slug"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "pages_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "pages_category_id_fkey"
+      columns: ["category_id"]
+isOneToOne: false
+      referencedRelation: "blog_categories"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"product_images": {
                   Row: {
@@ -373,10 +479,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"testimonials": {
+                  Row: {
+                    "author_context": string | null,"author_name": string,"consent_on": string | null,"created_at": string,"id": string,"is_published": boolean,"quote": string,"rating": number | null,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_context"?: string | null,"author_name": string,"consent_on"?: string | null,"created_at"?: string,"id"?: string,"is_published"?: boolean,"quote": string,"rating"?: number | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "author_context"?: string | null,"author_name"?: string,"consent_on"?: string | null,"created_at"?: string,"id"?: string,"is_published"?: boolean,"quote"?: string,"rating"?: number | null,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 }
           }
           Views: {
-            [_ in never]: never
+            "published_pages": {
+                  Row: {
+                    "author_name": string | null,"category_name": string | null,"category_slug": string | null,"content": NonNullable<Json>,"id": string,"kind": Database["public"]['Enums']["page_kind"],"published_at": string | null,"slug": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    
+                  ]
+                }
           }
           Functions: {
             "confirm_rental":
@@ -407,7 +535,7 @@ isOneToOne: false
                            }
           }
           Enums: {
-            "notification_status": "pending"|"sent"|"failed"|"skipped","quote_request_status": "pending"|"in_review"|"quoted"|"accepted"|"declined"|"rejected"|"confirmed"|"cancelled","quote_status": "draft"|"sent"|"accepted"|"refused"|"cancelled","rental_status": "confirmed"|"preparing"|"delivered"|"returned"|"closed"|"cancelled","stock_movement_reason": "initial"|"adjustment"|"rental_out"|"rental_return","user_role": "customer"|"admin"
+            "notification_status": "pending"|"sent"|"failed"|"skipped","page_kind": "page"|"post","quote_request_status": "pending"|"in_review"|"quoted"|"accepted"|"declined"|"rejected"|"confirmed"|"cancelled","quote_status": "draft"|"sent"|"accepted"|"refused"|"cancelled","rental_status": "confirmed"|"preparing"|"delivered"|"returned"|"closed"|"cancelled","stock_movement_reason": "initial"|"adjustment"|"rental_out"|"rental_return","user_role": "customer"|"admin"
           }
           CompositeTypes: {
             [_ in never]: never
@@ -527,7 +655,7 @@ export const Constants = {
           }
         },"public": {
           Enums: {
-            "notification_status": ["pending", "sent", "failed", "skipped"],"quote_request_status": ["pending", "in_review", "quoted", "accepted", "declined", "rejected", "confirmed", "cancelled"],"quote_status": ["draft", "sent", "accepted", "refused", "cancelled"],"rental_status": ["confirmed", "preparing", "delivered", "returned", "closed", "cancelled"],"stock_movement_reason": ["initial", "adjustment", "rental_out", "rental_return"],"user_role": ["customer", "admin"]
+            "notification_status": ["pending", "sent", "failed", "skipped"],"page_kind": ["page", "post"],"quote_request_status": ["pending", "in_review", "quoted", "accepted", "declined", "rejected", "confirmed", "cancelled"],"quote_status": ["draft", "sent", "accepted", "refused", "cancelled"],"rental_status": ["confirmed", "preparing", "delivered", "returned", "closed", "cancelled"],"stock_movement_reason": ["initial", "adjustment", "rental_out", "rental_return"],"user_role": ["customer", "admin"]
           }
         }
 } as const

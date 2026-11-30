@@ -209,6 +209,10 @@ export async function saveSettings(input: unknown): Promise<ActionResult> {
       quote_default_conditions: blankToNull(v.quote_default_conditions),
       quote_footer: blankToNull(v.quote_footer),
       admin_notification_email: blankToNull(v.admin_notification_email),
+      announcement_text: blankToNull(v.announcement_text),
+      announcement_link: blankToNull(v.announcement_link),
+      announcement_starts_on: blankToNull(v.announcement_starts_on),
+      announcement_ends_on: blankToNull(v.announcement_ends_on),
     })
     .eq("id", 1);
   if (error) return fail(error);
