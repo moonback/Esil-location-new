@@ -6,7 +6,7 @@ import { CategoryIcon } from "@/components/product/category-icon";
 import { ProductCard } from "@/components/product/product-card";
 import type { Block, CmsImage } from "@/lib/cms/schema";
 import { parseRichText, type Inline } from "@/lib/cms/rich-text";
-import { getCategories, getProductSelection } from "@/lib/data/catalog";
+import { getCategoryTree, getProductSelection } from "@/lib/data/catalog";
 import { getFaq, getTestimonials } from "@/lib/data/cms";
 import { cn } from "@/lib/utils";
 
@@ -143,7 +143,7 @@ async function BlockView({ block, first }: { block: Block; first: boolean }) {
     }
 
     case "categories": {
-      const categories = (await getCategories()).slice(0, block.limit);
+      const categories = (await getCategoryTree()).top.slice(0, block.limit);
       if (block.variant === "strip") {
         return (
           <nav id={anchor} aria-label={block.title || "Catégories principales"} className="bg-ink-soft text-paper border-t border-white/10">

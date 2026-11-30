@@ -17,7 +17,7 @@ import { categorySchema } from "@/lib/validation";
 
 type Values = z.input<typeof categorySchema>;
 
-export function CategoryDialog({ id, defaults, trigger }: { id: string | null; defaults: Values; trigger: ReactNode }) {
+export function CategoryDialog({ id, defaults, trigger, parents }: { id: string | null; defaults: Values; trigger: ReactNode; parents: { id: string; label: string }[] }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, start] = useTransition();
@@ -60,12 +60,19 @@ export function CategoryDialog({ id, defaults, trigger }: { id: string | null; d
             <Input {...form.register("name", { onChange: (ev) => { if (!id && !form.formState.dirtyFields.slug) form.setValue("slug", slugify(ev.target.value)); } })} />
           </Field>
           <Field label="Slug (URL)" error={e.slug?.message}><Input {...form.register("slug")} /></Field>
-          <Field label="Description" optional error={e.description?.message}><Textarea rows={3} {...form.register("description")} /></Field>
+          <Field label="Catégorie parente" optional hint="Trois niveaux maximum, ex. Mobilier › Lounge › Canapés." error={e.parent_id?.message}>
+            <select className="border-input h-9 w-full rounded-md border bg-white px-2 text-sm" {...form.register("parent_id")}>
+              <option value="">Aucune (catégorie principale)</option>
+              {parents.filter((p) => p.id !== id).map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+            </select>
+          </Field>
+          <Field label="Description courte" optional hint="Sous le titre de la page catégorie et pour les moteurs de recherche." error={e.description?.message}><Textarea rows={2} {...form.register("description")} /></Field>
+          <Field label="Texte de présentation" optional hint="Affiché sur la page catégorie. Ligne vide = nouveau paragraphe · ## titre · - liste · **gras** · [texte](/lien)" error={e.intro?.message}><Textarea rows={5} {...form.register("intro")} /></Field>
           <Field label="Ordre d'affichage" hint="Les plus petits nombres s'affichent en premier." error={e.sort_order?.message as string | undefined}>
             <Input type="number" min={0} {...form.register("sort_order")} />
           </Field>
           <div className="space-y-1.5">
-            <label htmlFor={`cat-image-${id ?? "new"}`} className="text-sm font-medium">Image {id ? "(remplace l'actuelle)" : ""}</label>
+            <label htmlFor={`cat-image-${id ?? "new"}`} className="text-sm font-medium">Image et bannière {id ? "(remplace l'actuelle)" : ""}</label>
             <input id={`cat-image-${id ?? "new"}`} type="file" accept="image/jpeg,image/png,image/webp,image/avif" className="block w-full text-sm" />
           </div>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-[var(--brass)]" {...form.register("is_active")} /> Visible sur le site</label>

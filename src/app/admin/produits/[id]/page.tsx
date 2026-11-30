@@ -1,3 +1,4 @@
+import { treeOptions } from "@/lib/categories";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
@@ -18,7 +19,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
   const db = await createClient();
   const [{ data: product }, { data: categories }, { data: movements }] = await Promise.all([
     db.from("products").select("*, product_images(id, url, sort_order)").eq("id", id).order("sort_order", { referencedTable: "product_images" }).maybeSingle(),
-    db.from("categories").select("id, name").order("sort_order"),
+    db.from("categories").select("id, name, slug, parent_id, sort_order").order("sort_order").order("name"),
     db.from("stock_movements").select("id, reason, quantity_delta, stock_after, note, created_at").eq("product_id", id).order("created_at", { ascending: false }).limit(15),
   ]);
   if (!product) notFound();
@@ -35,7 +36,7 @@ export default async function EditProductPage({ params }: PageProps<"/admin/prod
         <Panel title="Informations">
           <ProductForm
             id={product.id}
-            categories={categories ?? []}
+            categories={treeOptions(categories ?? [])}
             defaults={{
               category_id: product.category_id,
               name: product.name,

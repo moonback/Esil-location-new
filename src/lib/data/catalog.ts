@@ -1,5 +1,6 @@
 import "server-only";
 import { cache } from "react";
+import { categoryTree } from "@/lib/categories";
 import { createClient } from "@/lib/supabase/server";
 import type { Tables } from "@/types/database";
 
@@ -36,17 +37,33 @@ export const getCategories = cache(async () => {
   return data;
 });
 
-export async function searchProducts(query: CatalogQuery) {
+/** Active categories as a tree; a category whose parent is hidden is hidden too. */
+export const getCategoryTree = cache(async () => categoryTree(await getCategories()));
+
+/** Ids a catalogue query may show: one category and its sub-categories, or every visible category. */
+async function scopeIds(categorySlug?: string) {
+  const tree = await getCategoryTree();
+  if (!categorySlug) return tree.list.map((c) => c.id);
+  const category = tree.bySlug(categorySlug);
+  return category ? tree.descendantIds(category.id) : [];
+}
+
+export type FeatureFilter = { label: string; value: string };
+
+export async function searchProducts(query: CatalogQuery & { features?: FeatureFilter[] }) {
   const supabase = await createClient();
   const page = Math.max(1, query.page ?? 1);
+  const ids = await scopeIds(query.category);
+  if (!ids.length) return { products: [] as CatalogProduct[], total: 0, page: 1, pageCount: 1 };
   let request = supabase
     .from("products")
     .select(PRODUCT_SELECT, { count: "exact" })
     .eq("is_active", true)
-    .eq("categories.is_active", true);
+    .in("category_id", ids);
 
   if (query.q) request = request.ilike("name", `%${escapeLike(query.q)}%`);
-  if (query.category) request = request.eq("categories.slug", query.category);
+  // jsonb containment: the product has a feature with exactly this label and value.
+  for (const f of query.features ?? []) request = request.filter("features", "cs", JSON.stringify([f]));
   if (query.minCents !== undefined) request = request.gte("daily_price_cents", query.minCents);
   if (query.maxCents !== undefined) request = request.lte("daily_price_cents", query.maxCents);
 
@@ -73,24 +90,34 @@ export async function getFeaturedProducts(limit = 8) {
     .select(PRODUCT_SELECT)
     .eq("is_active", true)
     .eq("is_featured", true)
-    .eq("categories.is_active", true)
+    .in("category_id", await scopeIds())
     .order("sort_order", { referencedTable: "product_images" })
     .limit(limit);
   if (error) throw error;
   return data as unknown as CatalogProduct[];
 }
 
-/** Products for a CMS "products" block: featured, one category, or a hand-picked list (kept in that order). */
-export async function getProductSelection(sel: { source: "featured" | "category" | "manual"; category: string; product_ids: string[]; limit: number }) {
-  if (sel.source === "featured") return getFeaturedProducts(sel.limit);
-  if (sel.source === "manual" && sel.product_ids.length === 0) return [];
+/** Active products by id, kept in the given order (CMS blocks, mega menu, comparator); missing ones are skipped. */
+export async function getProductsByIds(ids: string[]) {
+  if (!ids.length) return [];
   const supabase = await createClient();
-  let request = supabase.from("products").select(PRODUCT_SELECT).eq("is_active", true).eq("categories.is_active", true);
-  request = sel.source === "category" ? request.eq("categories.slug", sel.category).order("is_featured", { ascending: false }).order("name") : request.in("id", sel.product_ids);
-  const { data, error } = await request.order("sort_order", { referencedTable: "product_images" }).limit(sel.limit);
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("is_active", true)
+    .in("id", ids)
+    .in("category_id", await scopeIds())
+    .order("sort_order", { referencedTable: "product_images" });
   if (error) throw error;
   const products = data as unknown as CatalogProduct[];
-  return sel.source === "manual" ? sel.product_ids.flatMap((id) => products.filter((p) => p.id === id)) : products;
+  return ids.flatMap((id) => products.filter((p) => p.id === id));
+}
+
+/** Products for a CMS "products" block: featured, one category (with its sub-categories), or a hand-picked list. */
+export async function getProductSelection(sel: { source: "featured" | "category" | "manual"; category: string; product_ids: string[]; limit: number }) {
+  if (sel.source === "featured") return getFeaturedProducts(sel.limit);
+  if (sel.source === "manual") return (await getProductsByIds(sel.product_ids)).slice(0, sel.limit);
+  return (await searchProducts({ category: sel.category })).products.slice(0, sel.limit);
 }
 
 export const getProductBySlug = cache(async (slug: string) => {
@@ -100,7 +127,7 @@ export const getProductBySlug = cache(async (slug: string) => {
     .select(PRODUCT_SELECT)
     .eq("slug", slug)
     .eq("is_active", true)
-    .eq("categories.is_active", true)
+    .in("category_id", await scopeIds())
     .order("sort_order", { referencedTable: "product_images" })
     .maybeSingle();
   if (error) throw error;
@@ -120,4 +147,37 @@ export async function getSimilarProducts(categoryId: string, excludeId: string, 
     .limit(limit);
   if (error) throw error;
   return data as unknown as CatalogProduct[];
+}
+
+/** Distinct values of each filterable feature among the products in scope (labels chosen in the admin). */
+export async function getFilterOptions(labels: string[], categorySlug?: string) {
+  if (!labels.length) return [];
+  const ids = await scopeIds(categorySlug);
+  if (!ids.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("products").select("features").eq("is_active", true).in("category_id", ids);
+  if (error) throw error;
+  return labels
+    .map((label) => {
+      const values = new Set<string>();
+      for (const p of data) for (const f of (Array.isArray(p.features) ? p.features : []) as FeatureFilter[]) if (f?.label === label && typeof f.value === "string") values.add(f.value);
+      return { label, values: [...values].sort((a, b) => a.localeCompare(b, "fr", { numeric: true })) };
+    })
+    .filter((o) => o.values.length > 0);
+}
+
+/** Active products by slug, in the given order (comparator); unknown or hidden ones are skipped. */
+export async function getProductsBySlugs(slugs: string[]) {
+  if (!slugs.length) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .eq("is_active", true)
+    .in("slug", slugs)
+    .in("category_id", await scopeIds())
+    .order("sort_order", { referencedTable: "product_images" });
+  if (error) throw error;
+  const products = data as unknown as CatalogProduct[];
+  return slugs.flatMap((s) => products.filter((p) => p.slug === s));
 }

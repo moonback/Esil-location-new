@@ -101,6 +101,8 @@ export const categorySchema = z.object({
   name: text("Le nom", 120),
   slug: slugField,
   description: optionalText(1000),
+  intro: optionalText(10_000),
+  parent_id: z.union([z.literal(""), z.uuid()]),
   sort_order: z.coerce.number().int().min(0).max(10_000),
   is_active: z.boolean(),
 });

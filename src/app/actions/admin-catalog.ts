@@ -27,7 +27,9 @@ export async function saveCategory(id: string | null, input: unknown): Promise<A
   if (id && !uuid.safeParse(id).success) return { ok: false, error: "Catégorie invalide." };
   const parsed = categorySchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
-  const values = { ...parsed.data, description: parsed.data.description || null };
+  const v = parsed.data;
+  if (id && v.parent_id === id) return { ok: false, error: "Une catégorie ne peut pas être sa propre parente.", fieldErrors: { parent_id: "Choisissez une autre catégorie parente." } };
+  const values = { ...v, description: v.description || null, intro: v.intro || null, parent_id: v.parent_id || null };
   const { data, error } = id
     ? await db.from("categories").update(values).eq("id", id).select("id").single()
     : await db.from("categories").insert(values).select("id").single();
@@ -39,6 +41,8 @@ export async function saveCategory(id: string | null, input: unknown): Promise<A
 export async function deleteCategory(id: string): Promise<ActionResult> {
   const db = await adminDb();
   if (!uuid.safeParse(id).success) return { ok: false, error: "Catégorie invalide." };
+  const { count: children } = await db.from("categories").select("id", { count: "exact", head: true }).eq("parent_id", id);
+  if (children) return { ok: false, error: `Cette catégorie contient ${children} sous-catégorie(s) : déplacez-les ou supprimez-les d'abord.` };
   const { count } = await db.from("products").select("id", { count: "exact", head: true }).eq("category_id", id);
   if (count) return { ok: false, error: `Cette catégorie contient ${count} produit(s) : déplacez-les ou désactivez la catégorie.` };
   const { error } = await db.from("categories").delete().eq("id", id);
@@ -47,10 +51,14 @@ export async function deleteCategory(id: string): Promise<ActionResult> {
   return { ok: true, data: undefined, message: "Catégorie supprimée" };
 }
 
-/** Swaps a category with its neighbour and renumbers the whole list (10, 20, 30…). */
+/** Swaps a category with its neighbour among its siblings (same parent) and renumbers them (10, 20, 30…). */
 export async function moveCategory(id: string, direction: "up" | "down"): Promise<ActionResult> {
   const db = await adminDb();
-  const { data: list, error } = await db.from("categories").select("id").order("sort_order").order("name");
+  if (!uuid.safeParse(id).success) return { ok: false, error: "Catégorie invalide." };
+  const { data: self } = await db.from("categories").select("parent_id").eq("id", id).single();
+  if (!self) return { ok: false, error: "Catégorie introuvable." };
+  const siblings = db.from("categories").select("id");
+  const { data: list, error } = await (self.parent_id ? siblings.eq("parent_id", self.parent_id) : siblings.is("parent_id", null)).order("sort_order").order("name");
   if (error) return fail(error);
   const index = list.findIndex((c) => c.id === id);
   const target = direction === "up" ? index - 1 : index + 1;

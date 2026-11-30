@@ -2,22 +2,17 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { Menu } from "lucide-react";
+import { ChevronDown, Menu } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
+import type { NavItem } from "@/lib/data/navigation";
+import { InstantSearch } from "./instant-search";
 
-export function MobileMenu({
-  links,
-  signedIn,
-  isAdmin,
-}: {
-  links: { href: string; label: string }[];
-  signedIn: boolean;
-  isAdmin: boolean;
-}) {
+/** Same tree as the desktop mega menu: entries with columns become expandable sections. */
+export function MobileMenu({ items, signedIn, isAdmin }: { items: NavItem[]; signedIn: boolean; isAdmin: boolean }) {
   const [open, setOpen] = useState(false);
-  const all = [
-    ...links,
+  const close = () => setOpen(false);
+  const extra = [
     { href: "/panier", label: "Panier" },
     { href: "/demande-de-devis", label: "Demande de devis" },
     signedIn ? { href: "/compte", label: "Mon compte" } : { href: "/connexion", label: "Se connecter" },
@@ -31,30 +26,44 @@ export function MobileMenu({
           <Menu />
         </Button>
       </SheetTrigger>
-      <SheetContent side="left" className="bg-paper w-80">
+      <SheetContent side="left" className="bg-paper w-80 overflow-y-auto">
         <SheetHeader>
           <SheetTitle className="font-heading text-lg">ESIL-LOCATION</SheetTitle>
         </SheetHeader>
-        <form action="/catalogue" role="search" className="px-4" onSubmit={() => setOpen(false)}>
-          <label htmlFor="mobile-search" className="sr-only">
-            Rechercher du matériel
-          </label>
-          <input
-            id="mobile-search"
-            name="q"
-            type="search"
-            placeholder="Rechercher du matériel"
-            className="border-input h-10 w-full rounded-sm border bg-white px-3 text-sm"
-          />
-        </form>
+        <InstantSearch tone="light" className="px-4" onNavigate={close} />
         <nav aria-label="Navigation mobile" className="px-4">
           <ul className="divide-y">
-            {all.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} onClick={() => setOpen(false)} className="block py-3 text-base">
-                  {link.label}
-                </Link>
-              </li>
+            {items.map((item) =>
+              item.columns.length || item.featured.length ? (
+                <li key={item.id}>
+                  <details className="group">
+                    <summary className="flex cursor-pointer list-none items-center justify-between py-3 text-base">
+                      {item.label} <ChevronDown className="size-4 transition-transform group-open:rotate-180" aria-hidden />
+                    </summary>
+                    <div className="space-y-4 pb-4 pl-3">
+                      {item.href && <Link href={item.href} onClick={close} className="text-brass-deep block text-sm underline">Voir tout</Link>}
+                      {item.columns.map((col, i) => (
+                        <div key={i}>
+                          {col.title && <p className="text-muted-foreground mb-1 text-xs font-semibold uppercase">{col.title}</p>}
+                          <ul className="space-y-1">
+                            {col.links.map((l) => <li key={l.href + l.label}><Link href={l.href} onClick={close} className="block py-1 text-sm">{l.label}</Link></li>)}
+                          </ul>
+                        </div>
+                      ))}
+                      {item.featured.length > 0 && (
+                        <ul className="space-y-1">
+                          {item.featured.map((p) => <li key={p.id}><Link href={p.href} onClick={close} className="block py-1 text-sm">★ {p.name}</Link></li>)}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                </li>
+              ) : (
+                <li key={item.id}><Link href={item.href || "/"} onClick={close} className="block py-3 text-base">{item.label}</Link></li>
+              ),
+            )}
+            {extra.map((link) => (
+              <li key={link.href}><Link href={link.href} onClick={close} className="block py-3 text-base">{link.label}</Link></li>
             ))}
           </ul>
         </nav>

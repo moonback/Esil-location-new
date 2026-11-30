@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { floatingContactSchema, footerMenuSchema, mainMenuSchema } from "@/lib/cms/menu";
 import { contentSchema, HOME_SLUG, RESERVED_SLUGS } from "@/lib/cms/schema";
 import { fail, invalid, type ActionResult } from "@/lib/errors";
 import { slugify } from "@/lib/slug";
@@ -283,4 +284,37 @@ export async function deleteTestimonial(id: string): Promise<ActionResult> {
   if (error) return fail(error);
   refreshSite();
   return done("Témoignage supprimé");
+}
+
+// ------------------------------------------------------------------ navigation (lot 2)
+/** Saves the main menu or the footer menu; changes go live immediately (no versions). */
+export async function saveMenu(key: "main" | "footer", items: unknown): Promise<ActionResult> {
+  const { db, userId } = await adminDb();
+  const parsed = (key === "main" ? mainMenuSchema : key === "footer" ? footerMenuSchema : null)?.safeParse(items);
+  if (!parsed) return bad("Menu");
+  if (!parsed.success) return invalid(parsed.error);
+  const { error } = await db.from("menus").upsert({ key, items: parsed.data, updated_by: userId });
+  if (error) return fail(error);
+  refreshSite();
+  return done(key === "main" ? "Menu principal publié" : "Pied de page publié");
+}
+
+export async function saveCatalogFilters(labels: unknown): Promise<ActionResult> {
+  const { db } = await adminDb();
+  const parsed = z.array(z.string().trim().min(1).max(80)).max(8, "8 filtres maximum.").safeParse(labels);
+  if (!parsed.success) return invalid(parsed.error);
+  const { error } = await db.from("company_settings").update({ catalog_filters: [...new Set(parsed.data)] }).eq("id", 1);
+  if (error) return fail(error);
+  refreshSite();
+  return done("Filtres du catalogue enregistrés");
+}
+
+export async function saveFloatingContact(input: unknown): Promise<ActionResult> {
+  const { db } = await adminDb();
+  const parsed = floatingContactSchema.safeParse(input);
+  if (!parsed.success) return invalid(parsed.error);
+  const { error } = await db.from("company_settings").update({ floating_contact: parsed.data }).eq("id", 1);
+  if (error) return fail(error);
+  refreshSite();
+  return done("Bouton de contact enregistré");
 }

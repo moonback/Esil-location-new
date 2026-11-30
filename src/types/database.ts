@@ -53,28 +53,34 @@ export type Database = {
                   ]
                 },"categories": {
                   Row: {
-                    "created_at": string,"description": string | null,"id": string,"image_url": string | null,"is_active": boolean,"name": string,"slug": string,"sort_order": number,"updated_at": string
+                    "created_at": string,"description": string | null,"id": string,"image_url": string | null,"intro": string | null,"is_active": boolean,"name": string,"parent_id": string | null,"slug": string,"sort_order": number,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name": string,"slug": string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_url"?: string | null,"intro"?: string | null,"is_active"?: boolean,"name": string,"parent_id"?: string | null,"slug": string,"sort_order"?: number,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_url"?: string | null,"is_active"?: boolean,"name"?: string,"slug"?: string,"sort_order"?: number,"updated_at"?: string
+                    "created_at"?: string,"description"?: string | null,"id"?: string,"image_url"?: string | null,"intro"?: string | null,"is_active"?: boolean,"name"?: string,"parent_id"?: string | null,"slug"?: string,"sort_order"?: number,"updated_at"?: string
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "categories_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "categories"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"company_settings": {
                   Row: {
-                    "address": string | null,"admin_notification_email": string | null,"announcement_ends_on": string | null,"announcement_link": string | null,"announcement_starts_on": string | null,"announcement_text": string | null,"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"updated_at": string,"vat_number": string | null
+                    "address": string | null,"admin_notification_email": string | null,"announcement_ends_on": string | null,"announcement_link": string | null,"announcement_starts_on": string | null,"announcement_text": string | null,"catalog_filters": (string)[],"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"floating_contact": NonNullable<Json>,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"updated_at": string,"vat_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Relationships: [
                     
@@ -122,6 +128,26 @@ export type Database = {
                     {
       foreignKeyName: "media_created_by_fkey"
       columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"menus": {
+                  Row: {
+                    "items": NonNullable<Json>,"key": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "items"?: NonNullable<Json>,"key": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "items"?: NonNullable<Json>,"key"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "menus_updated_by_fkey"
+      columns: ["updated_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]

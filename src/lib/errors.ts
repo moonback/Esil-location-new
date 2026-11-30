@@ -23,6 +23,8 @@ const KNOWN: Record<string, string> = {
   NO_ITEMS: "Le devis ne contient aucun produit du catalogue.",
   INVALID_TRANSITION: "Changement de statut non autorisé",
   FORBIDDEN: "Action non autorisée.",
+  CATEGORY_CYCLE: "Une catégorie ne peut pas être rangée dans l'une de ses sous-catégories.",
+  CATEGORY_TOO_DEEP: "Trois niveaux de catégories au maximum (ex. Mobilier › Lounge › Canapés).",
   TOO_MANY_REQUESTS: "Vous avez déjà envoyé plusieurs demandes récemment. Réessayez dans une heure ou contactez-nous.",
   TOO_MANY_MESSAGES: "Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure.",
 };

@@ -6,7 +6,10 @@ import { AddToCart } from "@/components/cart/add-to-cart";
 import { ProductCard } from "@/components/product/product-card";
 import { ProductGallery } from "@/components/product/product-gallery";
 import { ProductTabs } from "@/components/product/product-tabs";
-import { getProductBySlug, getSimilarProducts } from "@/lib/data/catalog";
+import { CompareToggle } from "@/components/product/compare";
+import { Breadcrumbs } from "@/components/site/page-hero";
+import { getCategoryTree, getProductBySlug, getSimilarProducts } from "@/lib/data/catalog";
+import { categoryHref } from "@/lib/data/navigation";
 import { publicEnv } from "@/lib/env";
 import { formatEuros } from "@/lib/pricing";
 
@@ -28,7 +31,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 export default async function ProductPage({ params }: { params: Params }) {
   const product = await getProductBySlug((await params).slug);
   if (!product) notFound();
-  const similar = await getSimilarProducts(product.category_id, product.id);
+  const [similar, tree] = await Promise.all([getSimilarProducts(product.category_id, product.id), getCategoryTree()]);
+  const chain = tree.ancestors(product.category_id);
   const features = (Array.isArray(product.features) ? product.features : []) as Feature[];
 
   const jsonLd = {
@@ -60,18 +64,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <nav aria-label="Fil d'Ariane" className="text-muted-foreground mb-6 text-xs">
-        <ol className="flex flex-wrap gap-1.5">
-          <li><Link href="/" className="hover:text-foreground">Accueil</Link></li>
-          <li className="before:mr-1.5 before:content-['/']"><Link href="/catalogue" className="hover:text-foreground">Catalogue</Link></li>
-          {product.categories && (
-            <li className="before:mr-1.5 before:content-['/']">
-              <Link href={`/catalogue?categorie=${product.categories.slug}`} className="hover:text-foreground">{product.categories.name}</Link>
-            </li>
-          )}
-          <li aria-current="page" className="text-foreground before:mr-1.5 before:content-['/']">{product.name}</li>
-        </ol>
-      </nav>
+      <Breadcrumbs crumbs={[{ href: "/catalogue", label: "Catalogue" }, ...chain.map((c) => ({ href: categoryHref(c.slug), label: c.name })), { href: `/produits/${product.slug}`, label: product.name }]} className="text-muted-foreground mb-6" linkClassName="hover:text-foreground" />
 
       <div className="grid gap-10 rounded-lg border bg-white p-5 sm:p-8 lg:grid-cols-[1.15fr_1fr]">
         <ProductGallery images={product.product_images} name={product.name} />
@@ -106,6 +99,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                 stock: product.stock_quantity,
               }}
             />
+            <CompareToggle slug={product.slug} name={product.name} />
           </div>
           <p className="text-muted-foreground mt-4 text-xs">
             L&apos;ajout au panier ne réserve pas le matériel : la location est confirmée après acceptation du devis.

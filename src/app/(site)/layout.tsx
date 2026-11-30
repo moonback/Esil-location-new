@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { CompareBar } from "@/components/product/compare";
+import { FloatingContact } from "@/components/site/floating-contact";
 import { SiteFooter } from "@/components/site/footer";
 import { SiteHeader } from "@/components/site/header";
 import { activeAnnouncement } from "@/lib/data/cms";
@@ -21,6 +23,8 @@ export default async function SiteLayout({ children }: LayoutProps<"/">) {
         {children}
       </main>
       <SiteFooter />
+      <CompareBar />
+      <FloatingContact />
     </>
   );
 }

@@ -1,3 +1,4 @@
+import { treeOptions } from "@/lib/categories";
 import Image from "next/image";
 import Link from "next/link";
 import { ImageOff, Pencil, Plus, Trash2 } from "lucide-react";
@@ -31,7 +32,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
 
   const [{ data: products, count }, { data: categories }] = await Promise.all([
     query,
-    db.from("categories").select("id, name").order("sort_order"),
+    db.from("categories").select("id, name, slug, parent_id, sort_order").order("sort_order").order("name"),
   ]);
   const href = (p: number) => queryHref("/admin/produits", { q, categorie: category, statut: status, page: p });
 
@@ -49,7 +50,7 @@ export default async function AdminProductsPage({ searchParams }: PageProps<"/ad
           <label htmlFor="p-cat" className="sr-only">Catégorie</label>
           <select id="p-cat" name="categorie" defaultValue={category ?? ""} className="border-input h-9 rounded-md border bg-white px-2 text-sm">
             <option value="">Toutes catégories</option>
-            {categories?.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+            {treeOptions(categories ?? []).map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
           </select>
           <label htmlFor="p-st" className="sr-only">Statut</label>
           <select id="p-st" name="statut" defaultValue={status ?? ""} className="border-input h-9 rounded-md border bg-white px-2 text-sm">

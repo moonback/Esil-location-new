@@ -3,7 +3,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { CategoryIcon } from "@/components/product/category-icon";
 import { PageHero } from "@/components/site/page-hero";
-import { getCategories } from "@/lib/data/catalog";
+import { getCategoryTree } from "@/lib/data/catalog";
+import { categoryHref } from "@/lib/data/navigation";
 
 export const metadata: Metadata = {
   title: "Catégories de matériel",
@@ -12,7 +13,8 @@ export const metadata: Metadata = {
 };
 
 export default async function CategoriesPage() {
-  const categories = await getCategories();
+  const tree = await getCategoryTree();
+  const categories = tree.top;
   return (
     <>
       <PageHero title="Nos catégories" subtitle="Tout le matériel de votre événement, classé par univers." crumbs={[{ href: "/categories", label: "Catégories" }]} />
@@ -33,6 +35,13 @@ export default async function CategoriesPage() {
                 </div>
               </div>
             </Link>
+            {tree.children(c.id).length > 0 && (
+              <ul aria-label={`Sous-catégories de ${c.name}`} className="mt-2 flex flex-wrap gap-2 text-sm">
+                {tree.children(c.id).map((s) => (
+                  <li key={s.id}><Link href={categoryHref(s.slug)} className="hover:border-ink block rounded-full border bg-white px-3 py-1">{s.name}</Link></li>
+                ))}
+              </ul>
+            )}
           </li>
         ))}
       </ul>

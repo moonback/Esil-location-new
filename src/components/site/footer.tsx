@@ -1,17 +1,18 @@
 import Link from "next/link";
 import { Mail, MapPin, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { getCategories } from "@/lib/data/catalog";
+import { getCategoryTree } from "@/lib/data/catalog";
+import { categoryHref, getNavigation } from "@/lib/data/navigation";
 import { companyAddress, getSettings } from "@/lib/data/settings";
 import { Logo } from "./logo";
 
 export async function SiteFooter() {
-  const [settings, categories] = await Promise.all([getSettings(), getCategories()]);
+  const [settings, tree, nav] = await Promise.all([getSettings(), getCategoryTree(), getNavigation()]);
   const address = companyAddress(settings);
 
   return (
     <footer className="bg-ink text-paper/75 mt-24">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1fr_1.2fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-2 lg:grid-flow-col lg:grid-cols-[1.3fr] lg:auto-cols-fr">
         <div className="space-y-4">
           <Logo />
           <p className="max-w-xs text-sm leading-relaxed">
@@ -19,23 +20,19 @@ export async function SiteFooter() {
             chapiteaux et arts de la table.
           </p>
         </div>
-        <nav aria-label="Navigation du pied de page">
-          <h2 className="text-paper mb-4 font-sans text-sm font-semibold">Navigation</h2>
-          <ul className="space-y-2 text-sm">
-            <li><Link href="/" className="hover:text-brass">Accueil</Link></li>
-            <li><Link href="/catalogue" className="hover:text-brass">Catalogue</Link></li>
-            <li><Link href="/demande-de-devis" className="hover:text-brass">Demande de devis</Link></li>
-            <li><Link href="/blog" className="hover:text-brass">Blog</Link></li>
-            <li><Link href="/faq" className="hover:text-brass">Questions fréquentes</Link></li>
-            <li><Link href="/contact" className="hover:text-brass">Contact</Link></li>
-            <li><Link href="/compte" className="hover:text-brass">Mon compte</Link></li>
-          </ul>
-        </nav>
+        {nav.footer.map((col) => (
+          <nav key={col.id} aria-label={col.title}>
+            <h2 className="text-paper mb-4 font-sans text-sm font-semibold">{col.title}</h2>
+            <ul className="space-y-2 text-sm">
+              {col.links.map((l) => <li key={l.href + l.label}><Link href={l.href} className="hover:text-brass">{l.label}</Link></li>)}
+            </ul>
+          </nav>
+        ))}
         <nav aria-label="Nos catégories">
           <h2 className="text-paper mb-4 font-sans text-sm font-semibold">Nos catégories</h2>
           <ul className="space-y-2 text-sm">
-            {categories.map((c) => (
-              <li key={c.id}><Link href={`/catalogue?categorie=${c.slug}`} className="hover:text-brass">{c.name}</Link></li>
+            {tree.top.map((c) => (
+              <li key={c.id}><Link href={categoryHref(c.slug)} className="hover:text-brass">{c.name}</Link></li>
             ))}
           </ul>
         </nav>
