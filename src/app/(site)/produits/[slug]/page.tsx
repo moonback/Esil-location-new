@@ -12,6 +12,7 @@ import { getCategoryTree, getProductBySlug, getSimilarProducts } from "@/lib/dat
 import { categoryHref } from "@/lib/data/navigation";
 import { publicEnv } from "@/lib/env";
 import { formatEuros } from "@/lib/pricing";
+import { sanitizeProductHtml } from "@/lib/sanitize-html";
 
 type Params = Promise<{ slug: string }>;
 type Feature = { label: string; value: string };
@@ -110,7 +111,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <div className="mt-8 rounded-lg border bg-white px-5 sm:px-8">
         <ProductTabs
           tabs={[
-            ...(product.description ? [{ label: "Description", content: <p className="text-muted-foreground max-w-prose leading-relaxed whitespace-pre-line">{product.description}</p> }] : []),
+            ...(product.description ? [{ label: "Description", content: <div className="product-description text-muted-foreground max-w-prose leading-relaxed [&_p]:my-3 [&_h2]:my-4 [&_h2]:text-xl [&_h3]:my-3 [&_h3]:text-lg [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_li]:my-1 [&_a]:text-brass-deep [&_a]:underline" dangerouslySetInnerHTML={{ __html: sanitizeProductHtml(product.description) }} /> }] : []),
             ...(features.length ? [{ label: "Caractéristiques", content: featureList }] : []),
           ]}
         />
