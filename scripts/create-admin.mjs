@@ -6,7 +6,7 @@
 import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 
-config({ path: ".env.local", quiet: true });
+config({ path: ".env", quiet: true });
 
 const [email, password] = process.argv.slice(2);
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
