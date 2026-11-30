@@ -53,17 +53,19 @@ async function BlockView({ block, first }: { block: Block; first: boolean }) {
   const anchor = block.anchor || undefined;
   const titleId = `b-${block.id}`;
   switch (block.type) {
-    case "hero":
+    case "hero": {
+      const animation = block.text_animation ?? "none";
+      const animated = animation === "none" ? "" : `hero-animate hero-animate--${animation}`;
       return (
         <section id={anchor} className="bg-ink relative isolate scroll-mt-20 overflow-hidden">
           {block.image && <Picture image={block.image} sizes="100vw" priority={first} className="-z-10 opacity-60" />}
           <div className="from-ink via-ink/75 absolute inset-0 -z-10 bg-gradient-to-r to-transparent" aria-hidden />
           <div className="text-paper mx-auto max-w-7xl px-4 py-24 sm:px-6 sm:py-32">
-            {block.eyebrow && <p className="text-brass mb-4 flex items-center gap-3 text-sm"><span className="bg-brass h-px w-8" aria-hidden /> {block.eyebrow}</p>}
-            {first ? <h1 className="max-w-2xl text-4xl leading-[1.1] sm:text-6xl"><Highlight text={block.title} /></h1> : <h2 className="max-w-2xl text-4xl leading-[1.1] sm:text-5xl"><Highlight text={block.title} /></h2>}
-            {block.text && <p className="text-paper/80 mt-6 max-w-lg text-lg leading-relaxed">{block.text}</p>}
+            {block.eyebrow && <p style={{ animationDelay: "0ms" }} className={`${animated} text-brass mb-4 flex items-center gap-3 text-sm`}><span className="bg-brass h-px w-8" aria-hidden /> {block.eyebrow}</p>}
+            {first ? <h1 style={{ animationDelay: "120ms" }} className={`${animated} max-w-2xl text-4xl leading-[1.1] sm:text-6xl`}><Highlight text={block.title} /></h1> : <h2 style={{ animationDelay: "120ms" }} className={`${animated} max-w-2xl text-4xl leading-[1.1] sm:text-5xl`}><Highlight text={block.title} /></h2>}
+            {block.text && <p style={{ animationDelay: "240ms" }} className={`${animated} text-paper/80 mt-6 max-w-lg text-lg leading-relaxed`}>{block.text}</p>}
             {(block.primary_label || block.secondary_label) && (
-              <div className="mt-10 flex flex-wrap gap-3">
+              <div style={{ animationDelay: "360ms" }} className={`${animated} mt-10 flex flex-wrap gap-3`}>
                 {block.primary_label && block.primary_href && <Button asChild size="lg"><Link href={block.primary_href}>{block.primary_label} <ArrowRight /></Link></Button>}
                 {block.secondary_label && block.secondary_href && <Button asChild size="lg" variant="light"><Link href={block.secondary_href}>{block.secondary_label}</Link></Button>}
               </div>
@@ -71,6 +73,7 @@ async function BlockView({ block, first }: { block: Block; first: boolean }) {
           </div>
         </section>
       );
+    }
 
     case "text":
       return (
