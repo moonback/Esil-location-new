@@ -17,8 +17,9 @@ export default async function ConfirmationPage({ searchParams }: { searchParams:
           </p>
         )}
         <p className="text-muted-foreground mt-4 leading-relaxed">
-          Un email de confirmation vous a été adressé. Nous étudions votre demande et vous transmettons un devis
-          détaillé. Votre demande ne constitue pas une réservation : le matériel est réservé à l&apos;acceptation du devis.
+          Conservez ce numéro pour toute question. Nous étudions votre demande et vous transmettons un devis
+          détaillé par email. Votre demande ne constitue pas une réservation : le matériel est réservé à
+          l&apos;acceptation du devis. Créez un compte avec la même adresse email pour la suivre en ligne.
         </p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Button asChild><Link href="/compte/demandes">Suivre mes demandes</Link></Button>

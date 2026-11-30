@@ -42,6 +42,11 @@ begin
   if jsonb_array_length(p_items) > 100 then
     raise exception 'TOO_MANY_ITEMS';
   end if;
+  -- Each request triggers emails: cap anonymous volume per address (IP limits belong to the edge/proxy).
+  if (select count(*) from public.quote_requests
+       where lower(email) = lower(trim(p_email)) and created_at > now() - interval '1 hour') >= 5 then
+    raise exception 'TOO_MANY_REQUESTS';
+  end if;
 
   insert into public.quote_requests (
     user_id, first_name, last_name, email, phone, event_type, event_address,

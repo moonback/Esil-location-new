@@ -223,6 +223,40 @@ begin
 end;
 $$;
 
+-- Lowering a product's stock must not leave current or future rentals overbooked.
+create or replace function private.guard_stock_decrease()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_end date;
+  v_peak integer;
+begin
+  if new.stock_quantity < old.stock_quantity then
+    select max(r.end_date) into v_end
+      from public.rental_items ri
+      join public.rentals r on r.id = ri.rental_id
+     where ri.product_id = new.id
+       and r.status in ('confirmed', 'preparing', 'delivered')
+       and r.end_date >= current_date;
+    if v_end is not null then
+      v_peak := private.peak_engaged(new.id, current_date, v_end);
+      if v_peak > new.stock_quantity then
+        raise exception 'STOCK_CONFLICT: % (nouveau stock %, déjà engagé au pic %)', new.name, new.stock_quantity, v_peak
+          using errcode = 'P0001';
+      end if;
+    end if;
+  end if;
+  return new;
+end;
+$$;
+
+create trigger guard_stock_decrease
+  before update of stock_quantity on public.products
+  for each row execute function private.guard_stock_decrease();
+
 -- ---------------------------------------------------------------- rentals
 create or replace function private.rental_before_update()
 returns trigger

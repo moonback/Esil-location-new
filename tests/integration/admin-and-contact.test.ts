@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
-import { anonClient, createProduct, createUser, isoDate, service, submitRequest, type Client } from "./helpers";
+import { acceptedQuote, anonClient, createProduct, createUser, isoDate, requestPayload, service, submitRequest, type Client } from "./helpers";
 
 let admin: Client;
 
@@ -73,5 +73,24 @@ describe("save_quote", () => {
     expect((await admin.rpc("save_quote", { p_quote_id: quote.id, p_header: header, p_lines: [] })).error?.message).toContain("QUOTE_LOCKED");
     const { data } = await service.from("quote_items_pricing").select("id").eq("quote_id", quote.id);
     expect(data).toHaveLength(1);
+  });
+});
+
+describe("stock adjustments and request throttling", () => {
+  it("refuses lowering the stock below what confirmed rentals already engage", async () => {
+    const product = await createProduct(10);
+    const quote = await acceptedQuote(admin, product.id, 6, isoDate(15), isoDate(16));
+    expect((await admin.rpc("confirm_rental", { p_quote_id: quote.id })).error).toBeNull();
+    const { error } = await admin.from("products").update({ stock_quantity: 5 }).eq("id", product.id);
+    expect(error?.message).toContain("STOCK_CONFLICT");
+    expect((await admin.from("products").update({ stock_quantity: 6 }).eq("id", product.id)).error).toBeNull();
+  });
+
+  it("limits quote requests per email address", async () => {
+    const product = await createProduct(50);
+    const anon = anonClient();
+    const payload = requestPayload([{ product_id: product.id, quantity: 1 }], isoDate(5), isoDate(5), "busy@example.com");
+    for (let i = 0; i < 5; i++) expect((await anon.rpc("submit_quote_request", payload)).error).toBeNull();
+    expect((await anon.rpc("submit_quote_request", payload)).error?.message).toContain("TOO_MANY_REQUESTS");
   });
 });

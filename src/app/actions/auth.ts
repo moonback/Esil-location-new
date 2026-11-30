@@ -4,12 +4,9 @@ import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { publicEnv } from "@/lib/env";
 import { invalid, type ActionResult } from "@/lib/errors";
+import { safeRedirectPath } from "@/lib/safe-redirect";
 import { emailOnlySchema, newPasswordSchema, signInSchema, signUpSchema } from "@/lib/validation";
 
-/** Only same-site relative paths, never `//evil.com`. */
-function safeNext(next: unknown, fallback = "/compte"): string {
-  return typeof next === "string" && next.startsWith("/") && !next.startsWith("//") ? next : fallback;
-}
 
 export async function signIn(input: unknown, next?: string): Promise<ActionResult> {
   const parsed = signInSchema.safeParse(input);
@@ -22,7 +19,7 @@ export async function signIn(input: unknown, next?: string): Promise<ActionResul
       error: error.code === "email_not_confirmed" ? "Confirmez d'abord votre adresse email (lien reçu par email)." : "Email ou mot de passe incorrect.",
     };
   }
-  redirect(safeNext(next));
+  redirect(safeRedirectPath(next));
 }
 
 export async function signUp(input: unknown): Promise<ActionResult<{ needsConfirmation: boolean }>> {

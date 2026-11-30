@@ -23,6 +23,7 @@ const KNOWN: Record<string, string> = {
   NO_ITEMS: "Le devis ne contient aucun produit du catalogue.",
   INVALID_TRANSITION: "Changement de statut non autorisé",
   FORBIDDEN: "Action non autorisée.",
+  TOO_MANY_REQUESTS: "Vous avez déjà envoyé plusieurs demandes récemment. Réessayez dans une heure ou contactez-nous.",
   TOO_MANY_MESSAGES: "Vous avez déjà envoyé plusieurs messages. Réessayez dans une heure.",
 };
 
