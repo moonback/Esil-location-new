@@ -34,6 +34,7 @@ export const blockSchema = z.discriminatedUnion("type", [
   z.object({
     ...base,
     type: z.literal("hero"),
+    text_animation: z.enum(["none", "fade-up", "fade-in", "slide-left", "blur-in"]).default("none"),
     eyebrow: str(80),
     title: z.string().trim().min(1, "Le titre est requis.").max(160),
     text: str(400),
