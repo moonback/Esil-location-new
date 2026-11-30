@@ -68,6 +68,9 @@
   --input: #ddd4c4;
   --ring: var(--brass);
   --radius: 0.4rem;
+  /* Overridden by the theme from Admin › Apparence (src/lib/theme.ts). */
+  --font-display: var(--font-classique-display);
+  --font-body: var(--font-classique-body);
 }
 
 @layer base {

@@ -6,7 +6,7 @@ import type { Database } from "@/types/database";
 type Client = SupabaseClient<Database>;
 
 const COMPANY_FIELDS =
-  "company_name, logo_url, address, postal_code, city, phone, email, siret, vat_number, quote_footer";
+  "company_name, logo_url, address, postal_code, city, phone, email, siret, vat_number, quote_footer, theme, quote_pdf, rental_terms";
 
 /** Quote by secret token (customers and guests). Drafts are never returned. */
 export async function loadQuoteByToken(client: Client, token: string): Promise<QuotePdfData | null> {

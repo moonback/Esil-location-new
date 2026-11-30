@@ -73,14 +73,14 @@ isOneToOne: false
                   ]
                 },"company_settings": {
                   Row: {
-                    "address": string | null,"admin_notification_email": string | null,"announcement_ends_on": string | null,"announcement_link": string | null,"announcement_starts_on": string | null,"announcement_text": string | null,"catalog_filters": (string)[],"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"floating_contact": NonNullable<Json>,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"updated_at": string,"vat_number": string | null
+                    "address": string | null,"admin_notification_email": string | null,"announcement_ends_on": string | null,"announcement_link": string | null,"announcement_starts_on": string | null,"announcement_text": string | null,"catalog_filters": (string)[],"city": string | null,"company_name": string,"delivery_fee_cents": number,"email": string | null,"favicon_url": string | null,"floating_contact": NonNullable<Json>,"id": number,"legal_notice": string | null,"logo_url": string | null,"phone": string | null,"postal_code": string | null,"quote_default_conditions": string | null,"quote_footer": string | null,"quote_pdf": NonNullable<Json>,"quote_validity_days": number,"rental_terms": string | null,"siret": string | null,"theme": NonNullable<Json>,"updated_at": string,"vat_number": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"favicon_url"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_pdf"?: NonNullable<Json>,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Update: {
-                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"updated_at"?: string,"vat_number"?: string | null
+                    "address"?: string | null,"admin_notification_email"?: string | null,"announcement_ends_on"?: string | null,"announcement_link"?: string | null,"announcement_starts_on"?: string | null,"announcement_text"?: string | null,"catalog_filters"?: (string)[],"city"?: string | null,"company_name"?: string,"delivery_fee_cents"?: number,"email"?: string | null,"favicon_url"?: string | null,"floating_contact"?: NonNullable<Json>,"id"?: number,"legal_notice"?: string | null,"logo_url"?: string | null,"phone"?: string | null,"postal_code"?: string | null,"quote_default_conditions"?: string | null,"quote_footer"?: string | null,"quote_pdf"?: NonNullable<Json>,"quote_validity_days"?: number,"rental_terms"?: string | null,"siret"?: string | null,"theme"?: NonNullable<Json>,"updated_at"?: string,"vat_number"?: string | null
                   }
                   Relationships: [
                     
@@ -98,6 +98,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"email_templates": {
+                  Row: {
+                    "intro": string,"key": string,"outro": string,"subject": string,"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "intro"?: string,"key": string,"outro"?: string,"subject": string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "intro"?: string,"key"?: string,"outro"?: string,"subject"?: string,"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_templates_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"faq_items": {
                   Row: {
