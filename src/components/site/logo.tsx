@@ -42,7 +42,7 @@ export async function Logo({ className, tone = "paper", compact = false }: { cla
       )}
       {settings.logo_url && !compact && (
         <span className={cn("hidden flex-col leading-none sm:flex", tone === "paper" ? "text-paper/60" : "text-muted-foreground")}>
-          <span className="text-[10px] whitespace-nowrap">Location de matériel événementiel</span>
+          {/* <span className="text-[10px] whitespace-nowrap">Location de matériel événementiel</span> */}
         </span>
       )}
     </Link>
