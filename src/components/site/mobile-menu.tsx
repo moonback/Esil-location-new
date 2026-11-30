@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import { ChevronDown, Menu } from "lucide-react";
@@ -9,7 +10,7 @@ import type { NavItem } from "@/lib/data/navigation";
 import { InstantSearch } from "./instant-search";
 
 /** Same tree as the desktop mega menu: entries with columns become expandable sections. */
-export function MobileMenu({ items, signedIn, isAdmin }: { items: NavItem[]; signedIn: boolean; isAdmin: boolean }) {
+export function MobileMenu({ items, signedIn, isAdmin, companyName, logoUrl }: { items: NavItem[]; signedIn: boolean; isAdmin: boolean; companyName: string; logoUrl: string | null }) {
   const [open, setOpen] = useState(false);
   const close = () => setOpen(false);
   const extra = [
@@ -28,7 +29,7 @@ export function MobileMenu({ items, signedIn, isAdmin }: { items: NavItem[]; sig
       </SheetTrigger>
       <SheetContent side="left" className="bg-paper w-80 overflow-y-auto">
         <SheetHeader>
-          <SheetTitle className="font-heading text-lg">ESIL-LOCATION</SheetTitle>
+          <SheetTitle className="font-heading flex items-center gap-3 text-lg">\n            {logoUrl ? <Image src={logoUrl} alt={`Logo ${companyName}`} width={144} height={48} className="h-10 w-36 object-contain object-left" /> : companyName}\n          </SheetTitle>
         </SheetHeader>
         <InstantSearch tone="light" className="px-4" onNavigate={close} />
         <nav aria-label="Navigation mobile" className="px-4">
