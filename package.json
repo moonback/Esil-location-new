@@ -12,7 +12,8 @@
     "test:integration": "vitest run --config vitest.integration.config.mts",
     "db:reset": "supabase db reset",
     "db:types": "supabase gen types typescript --local > src/types/database.ts",
-    "admin:create": "node scripts/create-admin.mjs"
+    "admin:create": "node scripts/create-admin.mjs",
+    "import:woocommerce": "node scripts/import-woocommerce.mjs"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.10",
