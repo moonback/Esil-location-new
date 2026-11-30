@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { fail, invalid, type ActionResult } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/server";
 import { validateImage } from "@/lib/uploads";
+import { sanitizeProductHtml } from "@/lib/sanitize-html";
 import { categorySchema, productSchema } from "@/lib/validation";
 
 const MAX_IMAGE = 5 * 1024 * 1024;
@@ -94,7 +95,7 @@ export async function saveProduct(id: string | null, input: unknown): Promise<Ac
   const parsed = productSchema.safeParse(input);
   if (!parsed.success) return invalid(parsed.error);
   const v = parsed.data;
-  const values = { ...v, short_description: v.short_description || null, description: v.description || null };
+  const values = { ...v, short_description: v.short_description || null, description: sanitizeProductHtml(v.description) || null };
   const { data, error } = id
     ? await db.from("products").update(values).eq("id", id).select("id").single()
     : await db.from("products").insert(values).select("id").single();
