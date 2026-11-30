@@ -9,7 +9,7 @@ import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 import { mapRow, parseCsv, slugify } from "./lib/woocommerce.mjs";
 
-config({ path: ".env.local", quiet: true });
+config({ path: ".env", quiet: true });
 
 const args = process.argv.slice(2);
 const file = args.find((a) => !a.startsWith("--"));
