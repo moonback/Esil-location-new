@@ -12,7 +12,9 @@ import {
   requestConfirmationEmail,
   type Brand,
 } from "@/lib/email/templates";
+import { readTexts, type EmailKey } from "@/lib/email/customizable";
 import { renderQuotePdf } from "@/lib/pdf/quote-pdf";
+import { readTheme } from "@/lib/theme";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { loadQuoteById } from "./quotes";
 
@@ -24,9 +26,17 @@ async function context() {
     phone: settings.phone,
     email: settings.email,
     siteUrl: publicEnv.siteUrl,
+    colors: readTheme(settings.theme),
   };
   const adminEmail = settings.admin_notification_email || process.env.ADMIN_NOTIFICATION_EMAIL || null;
   return { brand, adminEmail };
+}
+
+/** Texts saved in Admin › Emails, or the built-in defaults. */
+async function texts(key: EmailKey) {
+  const db = createAdminClient();
+  const { data } = db ? await db.from("email_templates").select("subject, intro, outro").eq("key", key).maybeSingle() : { data: null };
+  return readTexts(key, data);
 }
 
 /** Notifications must never break the business action that triggered them. */
@@ -47,7 +57,7 @@ export function notifyRequestSubmitted(requestId: string) {
     if (!r) return;
     const { brand, adminEmail } = await context();
     const summary = { ...r, items: r.quote_items.map((i) => ({ ...i, line_total_cents: i.line_total_cents ?? 0 })) };
-    const customer = requestConfirmationEmail(brand, summary);
+    const customer = requestConfirmationEmail(brand, summary, await texts("request_confirmation"));
     await sendEmail({ event: "request_confirmation", entityId: r.id, to: r.email, ...customer });
     if (adminEmail) {
       const admin = adminNewRequestEmail(brand, summary, `${brand.siteUrl}/admin/demandes/${r.id}`);
@@ -70,6 +80,7 @@ export function notifyQuoteSent(quoteId: string) {
       brand,
       { ...quote, first_name: pdf.client.first_name, last_name: pdf.client.last_name },
       `${brand.siteUrl}/devis/${quote.public_token}`,
+      await texts("quote_sent"),
     );
     await sendEmail({
       // A revised quote is sent again: the send timestamp makes each version a distinct event.
@@ -92,7 +103,7 @@ export function notifyQuoteAnswered(quoteId: string, accepted: boolean) {
     const { brand, adminEmail } = await context();
     const summary = { ...quote, first_name: pdf.client.first_name, last_name: pdf.client.last_name };
     const event = accepted ? "quote_accepted" : "quote_refused";
-    await sendEmail({ event, entityId: quote.id, to: pdf.client.email, ...quoteAnswerCustomerEmail(brand, summary, accepted) });
+    await sendEmail({ event, entityId: quote.id, to: pdf.client.email, ...quoteAnswerCustomerEmail(brand, summary, accepted, await texts(accepted ? "quote_accepted" : "quote_refused")) });
     if (adminEmail) {
       await sendEmail({
         event: `${event}_admin`,
@@ -127,6 +138,7 @@ export function notifyRentalConfirmed(rentalId: string) {
       brand,
       { ...rental, first_name: rental.quote_requests.first_name },
       rental.rental_items.map((i) => ({ label: i.products?.name ?? "Matériel", quantity: i.quantity })),
+      await texts("rental_confirmed"),
     );
     await sendEmail({ event: "rental_confirmed", entityId: rental.id, to: rental.quote_requests.email, ...mail });
   });

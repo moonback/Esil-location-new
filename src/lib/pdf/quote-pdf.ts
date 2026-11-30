@@ -1,6 +1,20 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage } from "pdf-lib";
+import { z } from "zod";
 import { frDate } from "@/lib/email/templates";
 import { formatEuros } from "@/lib/pricing";
+import { readTheme } from "@/lib/theme";
+
+/** Quote PDF options edited in Admin › Apparence (company_settings.quote_pdf). */
+export const quotePdfSchema = z.object({
+  accent: z.union([z.literal(""), z.string().trim().toLowerCase().regex(/^#[0-9a-f]{6}$/, "Couleur au format #rrggbb.")]).default(""),
+  show_logo: z.boolean().default(true),
+  legal_mentions: z.string().trim().max(1500, "1500 caractères maximum.").default(""),
+  annex_terms: z.boolean().default(false),
+});
+export type QuotePdfOptions = z.infer<typeof quotePdfSchema>;
+export const readQuotePdf = (value: unknown): QuotePdfOptions => quotePdfSchema.safeParse(value ?? {}).data ?? quotePdfSchema.parse({});
+
+const hexRgb = (hex: string) => rgb(parseInt(hex.slice(1, 3), 16) / 255, parseInt(hex.slice(3, 5), 16) / 255, parseInt(hex.slice(5, 7), 16) / 255);
 
 export type QuotePdfData = {
   quote: {
@@ -40,14 +54,16 @@ export type QuotePdfData = {
     siret: string | null;
     vat_number: string | null;
     quote_footer: string | null;
+    /** Lot 3 settings; optional so older callers and tests keep working. */
+    theme?: unknown;
+    quote_pdf?: unknown;
+    rental_terms?: string | null;
   };
 };
 
 const A4: [number, number] = [595.28, 841.89];
 const M = 48;
-const INK = rgb(0.078, 0.071, 0.063);
 const TAUPE = rgb(0.42, 0.39, 0.35);
-const BRASS = rgb(0.79, 0.64, 0.29);
 const RULE = rgb(0.89, 0.85, 0.79);
 
 /** Standard PDF fonts only cover WinAnsi: normalise spaces and drop anything else. */
@@ -100,7 +116,12 @@ export async function renderQuotePdf(data: QuotePdfData): Promise<Uint8Array> {
   const serif = await doc.embedFont(StandardFonts.TimesRomanBold);
   const clean = makeCleaner(regular);
   const money = (cents: number) => clean(formatEuros(cents));
-  const logo = await loadLogo(doc, data.company.logo_url);
+  const options = readQuotePdf(data.company.quote_pdf);
+  const theme = readTheme(data.company.theme);
+  const INK = hexRgb(theme.ink);
+  // Accent text sits on white: the dark gold of the theme stays readable unless the team picks another colour.
+  const BRASS = hexRgb(options.accent || theme.brass_deep);
+  const logo = options.show_logo ? await loadLogo(doc, data.company.logo_url) : null;
 
   let page: PDFPage = doc.addPage(A4);
   let y = A4[1] - M;
@@ -131,7 +152,7 @@ export async function renderQuotePdf(data: QuotePdfData): Promise<Uint8Array> {
     const w = (logo.width / logo.height) * h;
     page.drawImage(logo, { x: M, y: y - h + 10, width: Math.min(w, 180), height: h });
   } else {
-    page.drawText("ESIL-LOCATION", { x: M, y: y - 14, size: 20, font: serif, color: INK });
+    page.drawText(clean(data.company.company_name), { x: M, y: y - 14, size: 20, font: serif, color: INK });
     page.drawLine({ start: { x: M, y: y - 22 }, end: { x: M + 60, y: y - 22 }, thickness: 1.2, color: BRASS });
     page.drawText("Location de matériel événementiel", { x: M, y: y - 34, size: 8, font: regular, color: TAUPE });
   }
@@ -246,6 +267,19 @@ export async function renderQuotePdf(data: QuotePdfData): Promise<Uint8Array> {
   };
   section("Notes", q.notes);
   section("Conditions de location", q.conditions);
+  section("Mentions légales", options.legal_mentions);
+
+  // ---------------------------------------------------------------- general terms as an annex
+  if (options.annex_terms && data.company.rental_terms?.trim()) {
+    newPage();
+    page.drawText(clean("Annexe — Conditions générales de location"), { x: M, y, size: 14, font: serif, color: INK });
+    y -= 24;
+    for (const line of wrap(clean(data.company.rental_terms.trim()), regular, 8.5, width)) {
+      ensure(11);
+      text(line, M, 8.5, regular, TAUPE);
+      y -= 11;
+    }
+  }
 
   // ---------------------------------------------------------------- footer on every page
   const legal = [c.company_name, c.siret ? `SIRET ${c.siret}` : null, c.vat_number ? `TVA ${c.vat_number}` : null]
