@@ -40,6 +40,15 @@ const FIELDS: Record<BlockType, FieldDef[]> = {
     ...link("primary", "bouton principal"),
     ...link("secondary", "bouton secondaire"),
   ],
+  custom: [
+    { key: "eyebrow", label: "Surtitre", kind: "text" },
+    { key: "title", label: "Titre", kind: "text" },
+    { key: "body", label: "Contenu", kind: "richtext", hint: RICH_HINT },
+    { key: "image", label: "Image", kind: "optionalImage" },
+    { key: "image_side", label: "Position de l’image", kind: "select", options: [["left", "À gauche"], ["right", "À droite"]], when: (b) => !!b.image },
+    { key: "variant", label: "Style du bloc", kind: "select", options: [["plain", "Classique"], ["soft", "Fond clair"], ["dark", "Fond sombre"]] },
+    ...link("cta", "bouton"),
+  ],
   text: [
     { key: "eyebrow", label: "Surtitre", kind: "text" },
     { key: "title", label: "Titre", kind: "text" },

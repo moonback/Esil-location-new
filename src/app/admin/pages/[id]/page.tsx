@@ -6,7 +6,8 @@ import { cancelScheduled, restoreVersion, setPageActive } from "@/app/actions/ad
 import { ActionButton } from "@/components/admin/action-button";
 import { PageEditor } from "@/components/admin/cms/page-editor";
 import { isFuture, liveVersionId, pageStatus } from "@/components/admin/cms/pages-table";
-import { AdminHeader, Panel } from "@/components/admin/ui";
+import { AdminHeader } from "@/components/admin/ui";
+import { PublicationHistoryDialog } from "@/components/admin/cms/publication-history-dialog";
 import { HOME_SLUG, readContent } from "@/lib/cms/schema";
 import { createClient } from "@/lib/supabase/server";
 
@@ -48,6 +49,35 @@ export default async function EditPage({ params }: PageProps<"/admin/pages/[id]"
         actions={
           <>
             {liveId && page.is_active && <Link href={publicUrl} target="_blank" className="text-brass-deep inline-flex items-center gap-1 self-center text-sm underline">Voir en ligne <ExternalLink className="size-3.5" /></Link>}
+            <PublicationHistoryDialog>
+              {list.length === 0 ? (
+                <p className="text-muted-foreground text-sm">Jamais publiée.</p>
+              ) : (
+                <ol className="max-h-[65vh] space-y-3 overflow-y-auto text-sm">
+                  {list.map((v) => {
+                    const future = isFuture(v.publish_at);
+                    const author = [v.profiles?.first_name, v.profiles?.last_name].filter(Boolean).join(" ");
+                    return (
+                      <li key={v.id} className="border-b pb-3 last:border-0">
+                        <p className="font-medium">
+                          {frDateTime(v.publish_at)}
+                          {v.id === liveId && <span className="ml-2 rounded bg-[#e7f3e8] px-1.5 py-0.5 text-xs text-[#24622b]">En ligne</span>}
+                          {future && <span className="ml-2 rounded bg-[#fdf3dc] px-1.5 py-0.5 text-xs text-[#7a5a12]">Programmée</span>}
+                        </p>
+                        <p className="text-muted-foreground text-xs">{readContent(v.content).title}{author && " · par " + author}</p>
+                        <div className="mt-1">
+                          {future ? (
+                            <ActionButton action={cancelScheduled.bind(null, v.id)} size="sm" variant="ghost" confirm={{ title: "Annuler cette publication programmée ?", description: "La version reste dans votre brouillon tant que vous ne le modifiez pas.", label: "Annuler la programmation" }}>Annuler</ActionButton>
+                          ) : v.id !== liveId ? (
+                            <ActionButton action={restoreVersion.bind(null, v.id)} size="sm" variant="ghost" confirm={{ title: "Restaurer cette version ?", description: "Elle est remise en ligne immédiatement et remplace aussi votre brouillon actuel.", label: "Restaurer" }}>Restaurer</ActionButton>
+                          ) : null}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </PublicationHistoryDialog>
             {!isHome && (
               <ActionButton action={setPageActive.bind(null, page.id, !page.is_active)} variant="outline">
                 {page.is_active ? "Mettre hors ligne" : "Remettre en ligne"}
@@ -56,7 +86,7 @@ export default async function EditPage({ params }: PageProps<"/admin/pages/[id]"
           </>
         }
       />
-      <div className="grid gap-6 2xl:grid-cols-[1fr_22rem]">
+      <div>
         <PageEditor
           // Remount when the stored draft changes (save, restore) so the form shows what is in the database.
           key={page.updated_at}
@@ -74,35 +104,7 @@ export default async function EditPage({ params }: PageProps<"/admin/pages/[id]"
             themes: [...new Set((faq ?? []).map((f) => f.theme))].sort(),
           }}
         />
-        <Panel title="Historique des publications" className="h-fit">
-          {list.length === 0 ? (
-            <p className="text-muted-foreground text-sm">Jamais publiée.</p>
-          ) : (
-            <ol className="space-y-3 text-sm">
-              {list.map((v) => {
-                const future = isFuture(v.publish_at);
-                const author = [v.profiles?.first_name, v.profiles?.last_name].filter(Boolean).join(" ");
-                return (
-                  <li key={v.id} className="border-b pb-3 last:border-0">
-                    <p className="font-medium">
-                      {frDateTime(v.publish_at)}
-                      {v.id === liveId && <span className="ml-2 rounded bg-[#e7f3e8] px-1.5 py-0.5 text-xs text-[#24622b]">En ligne</span>}
-                      {future && <span className="ml-2 rounded bg-[#fdf3dc] px-1.5 py-0.5 text-xs text-[#7a5a12]">Programmée</span>}
-                    </p>
-                    <p className="text-muted-foreground text-xs">{readContent(v.content).title}{author && ` · par ${author}`}</p>
-                    <div className="mt-1">
-                      {future ? (
-                        <ActionButton action={cancelScheduled.bind(null, v.id)} size="sm" variant="ghost" confirm={{ title: "Annuler cette publication programmée ?", description: "La version reste dans votre brouillon tant que vous ne le modifiez pas.", label: "Annuler la programmation" }}>Annuler</ActionButton>
-                      ) : v.id !== liveId ? (
-                        <ActionButton action={restoreVersion.bind(null, v.id)} size="sm" variant="ghost" confirm={{ title: "Restaurer cette version ?", description: "Elle est remise en ligne immédiatement et remplace aussi votre brouillon actuel.", label: "Restaurer" }}>Restaurer</ActionButton>
-                      ) : null}
-                    </div>
-                  </li>
-                );
-              })}
-            </ol>
-          )}
-        </Panel>
+
       </div>
     </>
   );

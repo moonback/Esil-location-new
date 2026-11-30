@@ -89,6 +89,23 @@ async function BlockView({ block, first }: { block: Block; first: boolean }) {
         </section>
       );
 
+    case "custom": {
+      const surface = block.variant === "dark" ? "bg-ink text-paper" : block.variant === "soft" ? "bg-linen" : "bg-white";
+      return (
+        <section id={anchor} aria-labelledby={block.title ? titleId : undefined} className={`${surface} scroll-mt-20 py-16`}>
+          <div className={cn("mx-auto grid max-w-7xl items-center gap-10 px-4 sm:px-6", block.image && "lg:grid-cols-2")}>
+            {block.image && <div className={cn("relative aspect-[4/3] overflow-hidden rounded-lg", block.image_side === "right" && "lg:order-2")}><Picture image={block.image} sizes="(min-width: 1024px) 50vw, 100vw" /></div>}
+            <div className={cn(!block.image && "mx-auto max-w-3xl")}>
+              {block.eyebrow && <p className="text-brass-deep mb-2 text-sm font-medium">{block.eyebrow}</p>}
+              {block.title && <h2 id={titleId} className="text-3xl sm:text-4xl">{block.title}</h2>}
+              {block.body && <RichText source={block.body} className={cn("mt-6 max-w-prose", block.variant === "dark" ? "text-paper/75" : "text-muted-foreground")} />}
+              {block.cta_label && block.cta_href && <Button asChild size="lg" className="mt-8"><Link href={block.cta_href}>{block.cta_label} <ArrowRight /></Link></Button>}
+            </div>
+          </div>
+        </section>
+      );
+    }
+
     case "image":
       return (
         <figure id={anchor} className="mx-auto max-w-5xl scroll-mt-20 px-4 py-10 sm:px-6">
