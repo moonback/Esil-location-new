@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { UserRound } from "lucide-react";
+import { ArrowUpRight, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { CartLink } from "@/components/cart/cart-link";
 import { getCurrentUser } from "@/lib/auth";
@@ -15,26 +15,35 @@ export async function SiteHeader() {
   const isAdmin = session?.profile.role === "admin";
 
   return (
-    <header className="bg-ink text-paper sticky top-0 z-40 border-b border-white/10">
-      <div className="mx-auto flex h-18 max-w-7xl items-center gap-4 px-4 sm:px-6 lg:gap-8">
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-ink/95 text-paper shadow-[0_8px_30px_rgba(0,0,0,0.12)] backdrop-blur-xl">
+      <div className="mx-auto flex h-20 max-w-[1440px] items-center gap-3 px-4 sm:px-6 lg:gap-6 xl:px-8">
         <MobileMenu items={nav.main} signedIn={!!session} isAdmin={isAdmin} companyName={settings.company_name} logoUrl={settings.logo_url} />
-        <Logo />
-        <MegaMenu items={nav.main} />
-        <InstantSearch className="ml-auto hidden w-60 md:block" />
-        <div className="ml-auto flex items-center gap-1 md:ml-0">
+        <Logo className="shrink-0" />
+        <div className="hidden min-w-0 flex-1 xl:block">
+          <MegaMenu items={nav.main} />
+        </div>
+        <InstantSearch className="ml-auto hidden w-52 shrink-0 lg:block xl:ml-0 2xl:w-64" />
+        <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2 xl:ml-0">
           {isAdmin && (
-            <Button asChild variant="ghost" size="sm" className="hover:bg-paper/10 hover:text-paper hidden sm:inline-flex">
+            <Button asChild variant="ghost" size="sm" className="hidden rounded-full text-paper/75 hover:bg-white/10 hover:text-paper 2xl:inline-flex">
               <Link href="/admin">Administration</Link>
             </Button>
           )}
-          <Button asChild variant="ghost" size="icon" className="hover:bg-paper/10 hover:text-paper" aria-label={session ? "Mon compte" : "Se connecter"}>
-            <Link href={session ? "/compte" : "/connexion"}><UserRound /></Link>
+          <Button asChild variant="ghost" size="icon" className="size-10 rounded-full text-paper/85 hover:bg-white/10 hover:text-paper" aria-label={session ? "Mon compte" : "Se connecter"}>
+            <Link href={session ? "/compte" : "/connexion"}><UserRound className="size-[18px]" /></Link>
           </Button>
           <CartLink />
-          <Button asChild className="ml-2 hidden sm:inline-flex">
-            <Link href="/demande-de-devis">Demande de devis</Link>
+          <Button asChild size="lg" className="ml-1 h-10 rounded-full bg-brass px-4 font-semibold text-ink shadow-sm transition-all hover:-translate-y-0.5 hover:bg-brass/90 hover:shadow-md sm:px-5">
+            <Link href="/demande-de-devis">
+              <span className="hidden sm:inline">Demander un devis</span>
+              <span className="sm:hidden">Devis</span>
+              <ArrowUpRight className="size-4" />
+            </Link>
           </Button>
         </div>
+      </div>
+      <div className="hidden border-t border-white/[0.06] lg:block xl:hidden">
+        <InstantSearch className="mx-auto max-w-[1440px] px-6 py-2" />
       </div>
     </header>
   );
