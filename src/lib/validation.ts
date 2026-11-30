@@ -117,7 +117,7 @@ export const productSchema = z.object({
   name: text("Le nom", 160),
   slug: slugField,
   short_description: optionalText(300),
-  description: optionalText(5000),
+  description: optionalText(20_000),
   features: z.array(featureSchema).max(30),
   daily_price_cents: cents,
   stock_quantity: z.number().int().min(0).max(100_000),
