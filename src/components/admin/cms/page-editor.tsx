@@ -36,6 +36,7 @@ const FIELDS: Record<BlockType, FieldDef[]> = {
     { key: "eyebrow", label: "Surtitre", kind: "text" },
     { key: "title", label: "Titre", kind: "text", hint: "Entourez un mot d'astérisques (*mot*) pour l'afficher en doré." },
     { key: "text", label: "Texte", kind: "textarea" },
+    { key: "text_animation", label: "Animation du texte", kind: "select", options: [["none", "Aucune"], ["fade-up", "Fondu vers le haut"], ["fade-in", "Fondu simple"], ["slide-left", "Glissement depuis la gauche"], ["blur-in", "Apparition avec flou"]], hint: "Anime le surtitre, le titre, le texte et les boutons du hero." },
     { key: "image", label: "Image de fond", kind: "optionalImage" },
     ...link("primary", "bouton principal"),
     ...link("secondary", "bouton secondaire"),
