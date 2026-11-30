@@ -99,6 +99,37 @@
   }
 }
 
+@keyframes hero-fade-up {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes hero-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes hero-slide-left {
+  from { opacity: 0; transform: translate3d(-32px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes hero-blur-in {
+  from { opacity: 0; filter: blur(10px); transform: translate3d(0, 8px, 0); }
+  to { opacity: 1; filter: blur(0); transform: translate3d(0, 0, 0); }
+}
+
+.hero-animate {
+  animation-duration: 850ms;
+  animation-fill-mode: both;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.hero-animate--fade-up { animation-name: hero-fade-up; }
+.hero-animate--fade-in { animation-name: hero-fade-in; }
+.hero-animate--slide-left { animation-name: hero-slide-left; }
+.hero-animate--blur-in { animation-name: hero-blur-in; }
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
