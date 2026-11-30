@@ -42,9 +42,6 @@ export async function SiteHeader() {
           </Button>
         </div>
       </div>
-      <div className="hidden border-t border-white/[0.06] lg:block xl:hidden">
-        <InstantSearch className="mx-auto max-w-[1440px] px-6 py-2" />
-      </div>
     </header>
   );
 }
