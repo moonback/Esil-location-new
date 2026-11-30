@@ -54,6 +54,7 @@ export const blockSchema = z.discriminatedUnion("type", [
     cta_label: str(60),
     cta_href: href,
   }),
+  z.object({ ...base, type: z.literal("custom"), eyebrow: str(80), title: str(160), body: str(10_000), image: imageSchema.nullable().default(null), image_side: z.enum(["left", "right"]).default("right"), variant: z.enum(["plain", "soft", "dark"]).default("plain"), cta_label: str(60), cta_href: href }),
   z.object({ ...base, type: z.literal("image"), image: imageSchema, caption: str(300) }),
   z.object({ ...base, type: z.literal("gallery"), title: str(160), images: z.array(imageSchema).min(1, "Ajoutez au moins une image.").max(24) }),
   z.object({ ...base, type: z.literal("cta"), title: z.string().trim().min(1, "Le titre est requis.").max(160), text: str(400), cta_label: str(60), cta_href: href }),
@@ -120,6 +121,7 @@ export const HOME_SLUG = "accueil";
 export const BLOCK_LABELS: Record<BlockType, string> = {
   hero: "Bandeau principal (hero)",
   text: "Texte (avec image facultative)",
+  custom: "Bloc personnalisé",
   image: "Image",
   gallery: "Galerie",
   cta: "Appel à l'action",
@@ -136,6 +138,7 @@ export function emptyBlock(type: BlockType): Block {
   const seed: Record<BlockType, Record<string, unknown>> = {
     hero: { title: "Nouveau titre" },
     text: {},
+    custom: { title: "Mon bloc personnalisé", variant: "soft" },
     image: { image: null, caption: "" },
     gallery: { title: "", images: [] },
     cta: { title: "Une question ?", cta_label: "Nous contacter", cta_href: "/contact" },
